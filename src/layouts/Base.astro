@@ -20,6 +20,26 @@ const nav = [
   { href: "/about/", label: "关于" },
 ];
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+
+// Retired on 2026-12-01. Preserve old links while the new site is maintained.
+const migratedProjects: Record<string, string> = {
+  "desk-pet": "stm32-dog",
+  "cumcm-2026-b": "cumcm-2026",
+  "smart-traffic-vision": "smarttrafficvision",
+  "pausecart": "pausecart",
+  "qingxiu": "qingxiu",
+};
+const legacyPath = path.replace(/\/+$/, "") || "/";
+let migrationPath = "/zh/";
+if (legacyPath === "/projects") migrationPath = "/zh/projects/";
+else if (legacyPath.startsWith("/projects/")) {
+  const slug = legacyPath.split("/")[2];
+  migrationPath = migratedProjects[slug] ? `/zh/projects/${migratedProjects[slug]}/` : "/zh/projects/";
+} else if (legacyPath === "/about") migrationPath = "/zh/about/";
+else if (legacyPath === "/journal/start-building-site") migrationPath = "/zh/blog/obsidian-publishing/";
+else if (legacyPath.startsWith("/journal")) migrationPath = "/zh/blog/";
+const migrationUrl = "https://lucaslabstudio.com" + migrationPath;
+
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 ---
 <!doctype html>
@@ -27,6 +47,12 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0;url=${migrationUrl}`} />
+    <link rel="canonical" href={migrationUrl} />
+    <meta name="robots" content="noindex, follow" />
+    <script is:inline define:vars={{ migrationUrl }}>
+      window.location.replace(migrationUrl + window.location.search + window.location.hash);
+    </script>
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -51,6 +77,10 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     </header>
 
     <main>
+      <aside style="padding:1rem;text-align:center;background:#eff6ff;color:#172554">
+        这个个人网站已于 2026 年 12 月退役。今后请访问
+        <a href={migrationUrl}>LucasLabStudio.com</a>。
+      </aside>
       <slot />
     </main>
 
